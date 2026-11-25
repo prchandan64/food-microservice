@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Food Service Event Contracts (Future Integration)",
+  "version": "1.0.0",
+  "description": "Event contracts consumed or published by the future Food Microservice to align food pickup with transit timetables",
+  "events": {
+    "food.order.ready_for_pickup": {
+      "type": "object",
+      "properties": {
+        "event_id": { "type": "string", "format": "uuid" },
+        "order_id": { "type": "string", "format": "uuid" },
+        "student_id": { "type": "string", "format": "uuid" },
+        "dining_hall_id": { "type": "string", "format": "uuid" },
+        "nearest_transit_stop_id": { "type": "string", "format": "uuid" },
+        "pickup_window_end": { "type": "string", "format": "date-time" }
+      },
+      "required": ["event_id", "order_id", "student_id", "dining_hall_id", "nearest_transit_stop_id"]
+    }
+  }
+}

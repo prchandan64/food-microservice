@@ -1,0 +1,53 @@
+services:
+  food-postgres:
+    image: postgres:16-alpine
+    container_name: food-postgres
+    restart: unless-stopped
+    ports:
+      - "5433:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgrespassword
+      POSTGRES_DB: food_db
+    volumes:
+      - food_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d food_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  food-backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: food-backend
+    restart: unless-stopped
+    ports:
+      - "8001:8001"
+    environment:
+      - SERVICE_NAME=campus-food-service
+      - ENVIRONMENT=development
+      - DEBUG=true
+      - PORT=8001
+      - DATABASE_URL=postgresql+psycopg2://postgres:postgrespassword@food-postgres:5432/food_db
+      - SECRET_KEY=vidyashilp-campus-food-secret-key-32chars-min
+      - TRANSPORTATION_SERVICE_URL=http://localhost:8000
+    depends_on:
+      food-postgres:
+        condition: service_healthy
+
+  food-frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: food-frontend
+    restart: unless-stopped
+    ports:
+      - "5173:80"
+    depends_on:
+      - food-backend
+
+volumes:
+  food_postgres_data:
+    driver: local
