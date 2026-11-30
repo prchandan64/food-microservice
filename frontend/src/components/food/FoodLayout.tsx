@@ -38,11 +38,11 @@ const FoodLayoutInner: React.FC<FoodLayoutProps> = ({ children }) => {
             <span>•</span>
             <span>Founding Campus, Bettenahalli, Bengaluru – 562110</span>
           </div>
-          <div className="flex items-center space-x-4">
-            <span className="text-[11px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200/60">
+          <div className="flex items-center space-x-3 shrink-0">
+            <span className="text-[11px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200/60 whitespace-nowrap">
               Food Microservice v2.0
             </span>
-            <span>Academic Demonstration System</span>
+            <span className="whitespace-nowrap">Academic Demonstration System</span>
           </div>
         </div>
       </footer>

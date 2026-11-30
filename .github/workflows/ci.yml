@@ -6,10 +6,27 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
 jobs:
   backend-test:
-    name: Backend Test Suite (FastAPI & SQLite / In-Memory)
+    name: Backend Test Suite (PostgreSQL 16 + Alembic + Pytest)
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: food_test_db
+          POSTGRES_USER: food_user
+          POSTGRES_PASSWORD: test_secure_food_ci_password_2026
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
 
     steps:
       - name: Checkout Repository
@@ -20,17 +37,37 @@ jobs:
         with:
           python-version: "3.11"
           cache: "pip"
+          cache-dependency-path: ./backend/requirements.txt
 
       - name: Install Backend Dependencies
         working-directory: ./backend
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
+          pip install ruff
+
+      - name: Food Python Static Analysis (Ruff)
+        run: |
+          ruff check --select E9,F63,F7,F82,F821 backend
+
+      - name: Run Alembic Migrations
+        working-directory: ./backend
+        env:
+          PYTHONPATH: .
+          DATABASE_URL: postgresql+psycopg2://food_user:test_secure_food_ci_password_2026@127.0.0.1:5432/food_test_db
+        run: |
+          alembic upgrade head
 
       - name: Run Backend Pytest Suite
         working-directory: ./backend
+        env:
+          PYTHONPATH: .
+          ENVIRONMENT: test
+          DATABASE_URL: postgresql+psycopg2://food_user:test_secure_food_ci_password_2026@127.0.0.1:5432/food_test_db
+          TEST_DATABASE_URL: postgresql+psycopg2://food_user:test_secure_food_ci_password_2026@127.0.0.1:5432/food_test_db
+          SECRET_KEY: dev_insecure_super_secret_jwt_key_change_in_production_2026
         run: |
-          pytest -v --disable-warnings
+          pytest tests -v
 
   frontend-build:
     name: Frontend Build (React, TypeScript & Vite)

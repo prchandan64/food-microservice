@@ -1,0 +1,103 @@
+services:
+  food-postgres:
+    image: postgres:16-alpine
+    container_name: food-prod-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-food_db}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgrespassword}
+    volumes:
+      - food_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-food_db}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - food-network
+
+  food-backend:
+    build:
+      context: ../../backend
+      dockerfile: Dockerfile
+    image: ${DOCKERHUB_USERNAME:-campusplatform}/campus-food-backend:${IMAGE_TAG:-latest}
+    container_name: food-prod-backend
+    restart: unless-stopped
+    environment:
+      SERVICE_NAME: campus-food-service
+      ENVIRONMENT: ${ENVIRONMENT:-development}
+      DEBUG: ${DEBUG:-False}
+      DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgrespassword}@food-postgres:5432/${POSTGRES_DB:-food_db}
+      SECRET_KEY: ${SECRET_KEY:-dev_insecure_super_secret_jwt_key_change_in_production_2026}
+      TRANSPORTATION_SERVICE_URL: ${TRANSPORTATION_SERVICE_URL:-http://transportation-backend:8000}
+      TRANSPORTATION_TIMEOUT_SECONDS: ${TRANSPORTATION_TIMEOUT_SECONDS:-1.5}
+      ENABLE_DEMO_LOGIN: ${ENABLE_DEMO_LOGIN:-true}
+      BACKEND_CORS_ORIGINS: ${BACKEND_CORS_ORIGINS:-["http://localhost","http://localhost:80","http://localhost:3000"]}
+    depends_on:
+      food-postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8001/health/readiness"]
+      interval: 15s
+      timeout: 5s
+      start_period: 20s
+      retries: 5
+    networks:
+      - food-network
+
+  food-frontend:
+    build:
+      context: ../../frontend
+      dockerfile: Dockerfile
+    image: ${DOCKERHUB_USERNAME:-campusplatform}/campus-food-frontend:${IMAGE_TAG:-latest}
+    container_name: food-prod-frontend
+    restart: unless-stopped
+    volumes:
+      - ./nginx.food.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      food-backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:80/ || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    networks:
+      - food-network
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: food-prod-caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMAIN_NAME: ${DOMAIN_NAME:-:80}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      food-backend:
+        condition: service_healthy
+      food-frontend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "caddy", "version"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    networks:
+      - food-network
+
+volumes:
+  food_postgres_data:
+  caddy_data:
+  caddy_config:
+
+networks:
+  food-network:
+    driver: bridge

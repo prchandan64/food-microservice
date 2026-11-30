@@ -356,15 +356,32 @@ class OrderService:
                 detail=f"Cannot confirm pickup: Order status is currently '{order.status}'. Order must be READY.",
             )
 
+        # Persistent, bounded failed-attempt protection (max 5 failed attempts locks verification)
+        if getattr(order, "failed_pickup_attempts", 0) >= 5:
+            raise HTTPException(
+                status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                detail="Maximum pickup verification attempts exceeded (5/5). Order pickup is locked for security. Please contact campus food administration.",
+            )
+
         # Constant-time HMAC code verification
         is_valid = verify_pickup_code(pickup_code, str(order.order_id), order.pickup_verification_hash)
         if not is_valid:
+            if hasattr(order, "failed_pickup_attempts"):
+                order.failed_pickup_attempts = (order.failed_pickup_attempts or 0) + 1
+                db.commit()
+                db.refresh(order)
+                attempts_left = max(0, 5 - order.failed_pickup_attempts)
+            else:
+                attempts_left = 0
+
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Invalid pickup code. Verification failed.",
+                detail=f"Invalid pickup code. Verification failed. ({attempts_left} attempts remaining)",
             )
 
         now = datetime.now(timezone.utc)
+        if hasattr(order, "failed_pickup_attempts"):
+            order.failed_pickup_attempts = 0
         order.status = "COMPLETED"
         order.payment_status = "PAID_ON_PICKUP"
         order.pickup_verified_at = now
@@ -379,6 +396,28 @@ class OrderService:
             note=f"Pickup verified successfully with secure counter code. Marked COMPLETED and PAID_ON_PICKUP.",
         ))
 
+        db.commit()
+        db.refresh(order)
+        return order
+
+    @classmethod
+    def unlock_order_pickup(cls, db: Session, order_id: uuid.UUID, admin_user_id: uuid.UUID) -> FoodOrder:
+        """Securely unlocks order locked by brute-force protection and resets attempt counter."""
+        order = db.query(FoodOrder).filter(FoodOrder.order_id == order_id).first()
+        if not order:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Order not found")
+
+        order.failed_pickup_attempts = 0
+        now = datetime.now(timezone.utc)
+        order.updated_at = now
+        db.add(OrderStatusHistory(
+            history_id=uuid.uuid4(),
+            order_id=order.order_id,
+            from_status=order.status,
+            to_status=order.status,
+            changed_by_user_id=admin_user_id,
+            note="Order pickup verification unlocked by administrator. Failed attempts reset to 0.",
+        ))
         db.commit()
         db.refresh(order)
         return order

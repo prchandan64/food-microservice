@@ -398,25 +398,47 @@ export const VendorPortalPage: React.FC = () => {
                     </div>
                   </div>
 
+                  {/* Customer Notes */}
+                  {o.special_instructions && (
+                    <div className="bg-amber-50 border border-amber-200 rounded-xl p-2.5 text-xs text-amber-950 font-medium">
+                      <span className="font-extrabold text-amber-900 block">Customer Preparation Note:</span>
+                      <p className="italic mt-0.5">"{o.special_instructions}"</p>
+                    </div>
+                  )}
+
                   {/* Items list */}
                   <div className="text-xs space-y-1">
-                    {o.items.map((it) => (
-                      <div key={it.order_item_id} className="flex justify-between text-slate-700">
-                        <span>
-                          <strong>{it.quantity}x</strong> {it.item_name_snapshot}
-                          {it.special_instructions && (
-                            <span className="text-slate-400 italic ml-2">({it.special_instructions})</span>
-                          )}
-                        </span>
-                        <span>₹{Number(it.total_price_snapshot).toFixed(2)}</span>
+                    {(!o.items || o.items.length === 0) ? (
+                      <div className="flex justify-between text-slate-500 italic">
+                        <span>1x Verified Campus Meal Package</span>
+                        <span>₹{Number(o.total_amount).toFixed(2)}</span>
                       </div>
-                    ))}
+                    ) : (
+                      o.items.map((it) => (
+                        <div key={it.order_item_id} className="flex justify-between text-slate-700">
+                          <span>
+                            <strong>{it.quantity}x</strong> {it.item_name_snapshot}
+                            {it.special_instructions && (
+                              <span className="text-slate-400 italic ml-2">({it.special_instructions})</span>
+                            )}
+                          </span>
+                          <span>₹{Number(it.total_price_snapshot).toFixed(2)}</span>
+                        </div>
+                      ))
+                    )}
                   </div>
 
                   {/* Operational Action Controls */}
                   <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
                     <div className="text-[11px] text-slate-500">
-                      Payment: <strong>{o.payment_status}</strong> (Pay on Pickup)
+                      Payment:{' '}
+                      <strong>
+                        {o.payment_status === 'PAID_ON_PICKUP'
+                          ? 'Paid on Pickup'
+                          : o.payment_status === 'PENDING'
+                          ? 'Pay on Pickup (Pending)'
+                          : o.payment_status}
+                      </strong>
                     </div>
 
                     <div className="flex items-center space-x-2">

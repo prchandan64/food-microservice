@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.orm import Session
 
 from app.db.session import get_db
-from app.core.security import get_current_user, AuthenticatedUser
+from app.core.security import get_current_user, AuthenticatedUser, require_role
 from app.services.order_service import OrderService
 from app.schemas.order import (
     CheckoutRequest,
@@ -91,7 +91,7 @@ def update_status(
 def verify_pickup(
     order_id: uuid.UUID,
     req: PickupVerificationRequest,
-    current_user: AuthenticatedUser = Depends(get_current_user),
+    current_user: AuthenticatedUser = Depends(require_role(["VENDOR", "ADMIN"])),
     db: Session = Depends(get_db),
 ):
     order = OrderService.verify_and_complete_pickup(

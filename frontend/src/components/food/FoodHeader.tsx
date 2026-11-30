@@ -61,46 +61,46 @@ export const FoodHeader: React.FC<FoodHeaderProps> = ({ onToggleSidebar, sidebar
 
   return (
     <>
-      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-xs font-sans">
+      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-xs font-sans overflow-x-clip">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          <div className="flex items-center justify-between h-16 gap-4">
+          <div className="flex items-center justify-between h-16 gap-3">
             {/* Left: Mobile Toggle & Brand Logo */}
-            <div className="flex items-center space-x-3">
+            <div className="flex items-center space-x-2 sm:space-x-3 shrink-0">
               {onToggleSidebar && (
                 <button
                   onClick={onToggleSidebar}
                   title="Toggle Food Navigation"
-                  className="p-2 rounded-xl text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition lg:hidden"
+                  className="p-2 rounded-xl text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition lg:hidden shrink-0"
                 >
                   {sidebarOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
                 </button>
               )}
 
-              <Link to="/food" className="flex items-center space-x-3 group">
-                <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-amber-600 via-orange-500 to-rose-500 text-white flex items-center justify-center shadow-md shadow-orange-500/20 group-hover:scale-105 transition-transform duration-200">
+              <Link to="/food" className="flex items-center space-x-2.5 sm:space-x-3 group shrink-0">
+                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-tr from-amber-600 via-orange-500 to-rose-500 text-white flex items-center justify-center shadow-md shadow-orange-500/20 group-hover:scale-105 transition-transform duration-200 shrink-0">
                   <UtensilsCrossed className="w-5 h-5" />
                 </div>
-                <div>
+                <div className="shrink-0">
                   <div className="flex items-center space-x-1.5">
-                    <span className="text-[10px] font-extrabold tracking-wider uppercase text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded-md border border-amber-200/60">
+                    <span className="text-[10px] font-extrabold tracking-wider uppercase text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded-md border border-amber-200/60 whitespace-nowrap">
                       Vidyashilp University
                     </span>
-                    <span className="text-[10px] text-slate-400 font-medium hidden sm:inline">
-                      • Bettenahalli Campus
+                    <span className="text-[10px] text-slate-400 font-medium hidden sm:inline whitespace-nowrap">
+                      • Food Service
                     </span>
                   </div>
-                  <h1 className="text-base sm:text-lg font-black text-slate-900 tracking-tight leading-none mt-0.5">
-                    Campus Food Portal
+                  <h1 className="text-sm sm:text-base md:text-lg font-black text-slate-900 tracking-tight leading-none mt-0.5 whitespace-nowrap">
+                    Campus Food Service
                   </h1>
                 </div>
               </Link>
             </div>
 
-            {/* Middle: Desktop Nav Links */}
-            <nav className="hidden md:flex items-center space-x-1 lg:space-x-2">
+            {/* Middle: Desktop Nav Links (Visible on large screens) */}
+            <nav className="hidden xl:flex items-center space-x-1 shrink-0">
               <Link
                 to="/food"
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition ${
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap ${
                   isActive('/food') && location.pathname === '/food'
                     ? 'bg-amber-100 text-amber-900 font-extrabold shadow-2xs'
                     : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
@@ -110,7 +110,7 @@ export const FoodHeader: React.FC<FoodHeaderProps> = ({ onToggleSidebar, sidebar
               </Link>
               <Link
                 to="/food/map"
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center space-x-1.5 ${
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center space-x-1.5 whitespace-nowrap ${
                   isActive('/food/map')
                     ? 'bg-amber-100 text-amber-900 font-extrabold shadow-2xs'
                     : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
@@ -121,7 +121,7 @@ export const FoodHeader: React.FC<FoodHeaderProps> = ({ onToggleSidebar, sidebar
               </Link>
               <Link
                 to="/food/recommendations"
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center space-x-1.5 ${
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center space-x-1.5 whitespace-nowrap ${
                   isActive('/food/recommendations')
                     ? 'bg-amber-100 text-amber-900 font-extrabold shadow-2xs'
                     : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
@@ -132,18 +132,18 @@ export const FoodHeader: React.FC<FoodHeaderProps> = ({ onToggleSidebar, sidebar
               </Link>
               <Link
                 to="/food/pickup"
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center space-x-1.5 ${
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center space-x-1.5 whitespace-nowrap ${
                   isActive('/food/pickup')
                     ? 'bg-amber-100 text-amber-900 font-extrabold shadow-2xs'
                     : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
                 }`}
               >
-                <Bus className="w-3.5 h-3.5 text-amber-600" />
-                <span>Bus Stops</span>
+                <MapPin className="w-3.5 h-3.5 text-amber-600" />
+                <span>Transit Meal Planning</span>
               </Link>
               <Link
                 to="/food/reviews"
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center space-x-1.5 ${
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center space-x-1.5 whitespace-nowrap ${
                   isActive('/food/reviews')
                     ? 'bg-amber-100 text-amber-900 font-extrabold shadow-2xs'
                     : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
@@ -155,7 +155,7 @@ export const FoodHeader: React.FC<FoodHeaderProps> = ({ onToggleSidebar, sidebar
             </nav>
 
             {/* Right: Cart Button & Authentication Controls */}
-            <div className="flex items-center space-x-2 sm:space-x-3">
+            <div className="flex items-center space-x-2 sm:space-x-3 shrink-0">
               {/* Shopping Cart Button */}
               <Link
                 to="/food/cart"

@@ -3,6 +3,7 @@ from typing import Dict, Any, List, Optional
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, Field
 
+from app.core.config import settings
 from app.core.security import (
     AuthenticatedUser,
     get_current_user,
@@ -43,6 +44,11 @@ class PersonaInfo(BaseModel):
 @router.get("/personas", response_model=List[PersonaInfo], summary="List available development demonstration personas")
 def list_personas():
     """Returns pre-configured demonstration accounts for Student, Vendor, and Admin roles."""
+    if not settings.ENABLE_DEMO_LOGIN:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Demonstration personas list is disabled in production environments.",
+        )
     return [
         PersonaInfo(
             key="student_alex",
@@ -89,6 +95,11 @@ def login(payload: LoginRequest):
 
     # If demo credentials or password supplied in dev mode
     if matched_identity:
+        if not settings.ENABLE_DEMO_LOGIN:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Demonstration persona sign-in is disabled in production environments.",
+            )
         token = create_access_token(
             user_id=matched_identity["user_id"],
             email=matched_identity["email"],
@@ -103,6 +114,13 @@ def login(payload: LoginRequest):
             full_name=matched_identity["full_name"],
             role=matched_identity["role"],
             student_reference=matched_identity.get("student_reference"),
+        )
+
+    # In production with demo login disabled, reject arbitrary logins
+    if not settings.ENABLE_DEMO_LOGIN:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid credentials. In production environments, sign in using authorized institutional credentials.",
         )
 
     # Allow custom student sign in for development testing
@@ -131,6 +149,12 @@ def login(payload: LoginRequest):
 @router.post("/demo-login", response_model=AuthTokenResponse, summary="One-click demo persona authentication")
 def demo_login(payload: DemoLoginRequest):
     """Instantly authenticate as student, vendor, or admin persona for browser demonstration."""
+    if not settings.ENABLE_DEMO_LOGIN:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Demo login is disabled in production environments. Please use standard credential-based authentication.",
+        )
+
     persona_key = payload.persona.strip().lower()
     if persona_key not in PLATFORM_IDENTITIES:
         raise HTTPException(

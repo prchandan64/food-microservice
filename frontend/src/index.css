@@ -47,6 +47,15 @@
   line-height: 1.4;
 }
 
+.leaflet-popup-content a {
+  color: #ffffff !important;
+  text-decoration: none !important;
+}
+
+.leaflet-popup-content a:hover {
+  color: #ffffff !important;
+}
+
 .custom-bus-marker, .custom-stop-marker {
   display: flex;
   align-items: center;

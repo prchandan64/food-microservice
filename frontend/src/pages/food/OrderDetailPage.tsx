@@ -15,6 +15,7 @@ import {
   RotateCcw,
   ShieldCheck,
   Send,
+  Sparkles,
 } from 'lucide-react';
 
 const STATUS_STEPS = ['PLACED', 'ACCEPTED', 'PREPARING', 'READY', 'COMPLETED'];
@@ -257,23 +258,39 @@ export const OrderDetailPage: React.FC = () => {
           <span>Items Ordered</span>
         </div>
 
-        <div className="divide-y divide-slate-100">
-          {order.items.map((oi) => (
-            <div key={oi.order_item_id} className="py-2.5 flex items-center justify-between">
-              <div>
-                <span className="font-bold text-slate-900">{oi.quantity}x</span>{' '}
-                <span className="text-slate-800 font-medium">{oi.item_name_snapshot}</span>
-                {oi.special_instructions && (
-                  <div className="text-[11px] text-slate-400 italic">
-                    Note: {oi.special_instructions}
-                  </div>
-                )}
-              </div>
-              <span className="font-bold text-slate-900">
-                ₹{Number(oi.total_price_snapshot).toFixed(2)}
-              </span>
+        {order.special_instructions && (
+          <div className="bg-amber-50/80 border border-amber-200 rounded-xl p-3 flex items-start space-x-2.5">
+            <Sparkles className="w-4 h-4 text-amber-700 flex-shrink-0 mt-0.5" />
+            <div>
+              <span className="font-extrabold text-amber-950 block">Kitchen Preparation Notes:</span>
+              <p className="text-amber-900 italic mt-0.5 font-medium">"{order.special_instructions}"</p>
             </div>
-          ))}
+          </div>
+        )}
+
+        <div className="divide-y divide-slate-100">
+          {(!order.items || order.items.length === 0) ? (
+            <div className="py-2.5 text-slate-500 font-medium italic">
+              1x Verified Campus Meal Package
+            </div>
+          ) : (
+            order.items.map((oi) => (
+              <div key={oi.order_item_id} className="py-2.5 flex items-center justify-between">
+                <div>
+                  <span className="font-bold text-slate-900">{oi.quantity}x</span>{' '}
+                  <span className="text-slate-800 font-medium">{oi.item_name_snapshot}</span>
+                  {oi.special_instructions && (
+                    <div className="text-[11px] text-slate-400 italic">
+                      Note: {oi.special_instructions}
+                    </div>
+                  )}
+                </div>
+                <span className="font-bold text-slate-900">
+                  ₹{Number(oi.total_price_snapshot).toFixed(2)}
+                </span>
+              </div>
+            ))
+          )}
         </div>
 
         <div className="border-t border-slate-200 pt-3 space-y-1.5 text-slate-600">

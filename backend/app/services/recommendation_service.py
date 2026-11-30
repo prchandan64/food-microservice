@@ -77,7 +77,8 @@ class RecommendationService:
                 dietary_items = items_query.filter(MenuItem.dietary_type == target_dietary).all()
                 if dietary_items:
                     score += 30.0
-                    reasons.append(f"Offers {len(dietary_items)} verified {target_dietary} options")
+                    opt_plural = "option" if len(dietary_items) == 1 else "options"
+                    reasons.append(f"Offers {len(dietary_items)} verified {target_dietary} {opt_plural}")
                     matching_items = dietary_items
                 else:
                     # Skip restaurant if strict dietary preference has 0 matching items

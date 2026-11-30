@@ -36,6 +36,7 @@ class FoodOrder(Base):
     pickup_code = Column(String(10), nullable=False, index=True)  # 6-digit student pickup code
     pickup_verification_hash = Column(String(128), nullable=False)
     pickup_verified_at = Column(DateTime, nullable=True)
+    failed_pickup_attempts = Column(Integer, default=0, nullable=False)
 
     idempotency_key = Column(String(100), unique=True, nullable=True, index=True)
     special_instructions = Column(Text, nullable=True)

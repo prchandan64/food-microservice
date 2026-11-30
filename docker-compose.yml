@@ -32,7 +32,9 @@ services:
       - PORT=8001
       - DATABASE_URL=postgresql+psycopg2://postgres:postgrespassword@food-postgres:5432/food_db
       - SECRET_KEY=vidyashilp-campus-food-secret-key-32chars-min
+      - ENABLE_DEMO_LOGIN=true
       - TRANSPORTATION_SERVICE_URL=http://localhost:8000
+      - TRANSPORTATION_TIMEOUT_SECONDS=1.5
     depends_on:
       food-postgres:
         condition: service_healthy

@@ -29,6 +29,13 @@ const DIETARY_TAGS = [
   { label: 'Non-Veg', value: 'NON_VEG' },
 ];
 
+const getRestaurantBanner = (r: Restaurant) => {
+  if (r.name.includes('Central Canteen')) {
+    return 'https://images.unsplash.com/photo-1610192244261-3f33de3f55e4?auto=format&fit=crop&w=600&q=80';
+  }
+  return r.banner_url || 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=600&q=80';
+};
+
 export const FoodHomePage: React.FC = () => {
   const navigate = useNavigate();
   const [restaurants, setRestaurants] = useState<Restaurant[]>([]);
@@ -291,7 +298,7 @@ export const FoodHomePage: React.FC = () => {
                     {/* Banner Image */}
                     <div className="relative h-44 w-full bg-slate-100 overflow-hidden">
                       <img
-                        src={restaurant.banner_url || 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=600&q=80'}
+                        src={getRestaurantBanner(restaurant)}
                         alt={restaurant.name}
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                       />

@@ -118,6 +118,21 @@ class FoodApiClient {
 
   // --- Cart ---
   async getCart(): Promise<Cart> {
+    if (!this.getToken()) {
+      return {
+        cart_id: '',
+        user_id: '',
+        restaurant_id: null,
+        restaurant_name: null,
+        items: [],
+        total_items_count: 0,
+        subtotal_amount: 0,
+        tax_amount: 0,
+        fee_amount: 0,
+        total_amount: 0,
+        updated_at: new Date().toISOString(),
+      };
+    }
     return this.request<Cart>('/cart/');
   }
 

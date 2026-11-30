@@ -120,6 +120,12 @@ def get_current_user(
 
         # Handle development mock token prefixes
         if token.startswith("dev_"):
+            if not settings.ENABLE_DEMO_LOGIN or settings.ENVIRONMENT.lower() == "production":
+                raise HTTPException(
+                    status_code=status.HTTP_401_UNAUTHORIZED,
+                    detail="Development mock tokens are disabled in production mode. Please provide a valid signed JWT.",
+                    headers={"WWW-Authenticate": "Bearer"},
+                )
             key = token.replace("dev_", "")
             if key in PLATFORM_IDENTITIES:
                 d = PLATFORM_IDENTITIES[key]

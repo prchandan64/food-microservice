@@ -152,3 +152,43 @@ def test_checkout_and_order_flow(client: TestClient, student_token: str, db: Ses
     res_cancel = client.post(f"/api/v1/food/orders/{order['order_id']}/cancel", headers=headers)
     assert res_cancel.status_code == 200
     assert res_cancel.json()["status"] == "CANCELLED"
+
+
+def test_recommendations_api_endpoints(client: TestClient, student_token: str):
+    headers = {"Authorization": f"Bearer {student_token}"}
+
+    # 1. POST /api/v1/food/recommendations/ with criteria
+    payload = {
+        "dietary_preference": "VEG",
+        "cuisine_preference": "South Indian",
+        "max_budget": 120.0,
+        "max_prep_time_minutes": 25,
+    }
+    res_post = client.post("/api/v1/food/recommendations/", json=payload, headers=headers)
+    assert res_post.status_code == 200
+    data_post = res_post.json()
+    assert "total_recommendations" in data_post
+    assert "algorithm" in data_post
+    assert "recommendations" in data_post
+    assert data_post["total_recommendations"] > 0
+    first_rec = data_post["recommendations"][0]
+    assert "restaurant" in first_rec
+    assert "overall_score" in first_rec
+    assert "reasons" in first_rec
+    assert "suggested_items" in first_rec
+    assert 0.0 <= first_rec["overall_score"] <= 100.0
+    assert len(first_rec["reasons"]) > 0
+
+    # 2. GET /api/v1/food/recommendations/ with query params
+    res_get = client.get(
+        "/api/v1/food/recommendations/?dietary=VEG&max_budget=80&limit=5",
+        headers=headers,
+    )
+    assert res_get.status_code == 200
+    data_get = res_get.json()
+    assert len(data_get["recommendations"]) <= 5
+
+    # 3. Unauthorized access check (Requires Bearer token)
+    res_unauth = client.get("/api/v1/food/recommendations/")
+    assert res_unauth.status_code in (401, 403)
+

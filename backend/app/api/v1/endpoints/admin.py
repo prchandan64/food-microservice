@@ -76,3 +76,23 @@ def get_overview(
     db: Session = Depends(get_db),
 ):
     return AdminService.get_food_platform_overview(db)
+
+
+@router.post("/orders/{order_id}/unlock", summary="Unlock locked order and reset pickup verification attempts (Admin only)")
+def unlock_order_pickup(
+    order_id: uuid.UUID,
+    current_user: AuthenticatedUser = Depends(require_role(["ADMIN"])),
+    db: Session = Depends(get_db),
+):
+    """Securely unlock an order locked by brute-force protection and reset failed attempt counter."""
+    from app.services.order_service import OrderService
+    order = OrderService.unlock_order_pickup(db=db, order_id=order_id, admin_user_id=current_user.user_id)
+    return {
+        "success": True,
+        "message": f"Order {order.order_number} successfully unlocked. Failed pickup verification attempts reset to 0.",
+        "order_id": order.order_id,
+        "order_number": order.order_number,
+        "failed_pickup_attempts": order.failed_pickup_attempts,
+        "status": order.status,
+    }
+

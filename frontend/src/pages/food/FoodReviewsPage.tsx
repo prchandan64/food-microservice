@@ -12,6 +12,22 @@ import {
   Sparkles,
 } from 'lucide-react';
 
+const getFriendlyName = (name: string): string => {
+  if (name.includes('Central Canteen')) return 'Central Canteen';
+  if (name.includes('Shilp Café')) return 'Shilp Café';
+  if (name.includes('Dragon Wok')) return 'Dragon Wok';
+  if (name.includes('Green Bowl')) return 'Green Bowl';
+  if (name.includes('Veerashyva')) return 'Veerashyva Idli';
+  if (name.includes('Shreeshaila')) return 'Shreeshaila';
+  if (name.includes('Cart-o-Cafe')) return 'Cart-o-Cafe';
+  if (name.includes('Donne Biriyani')) return 'Donne Biriyani';
+  if (name.includes('Yablaka')) return 'Yablaka Treats';
+  if (name.includes('Raghavendra')) return 'Sri Raghavendra';
+  if (name.includes('Halli Sobagu')) return 'Halli Sobagu';
+  if (name.includes('Subway')) return 'Subway';
+  return name.length > 18 ? name.slice(0, 16) + '...' : name;
+};
+
 export const FoodReviewsPage: React.FC = () => {
   const [restaurants, setRestaurants] = useState<Restaurant[]>([]);
   const [selectedRestaurantId, setSelectedRestaurantId] = useState<string>('all');
@@ -66,6 +82,30 @@ export const FoodReviewsPage: React.FC = () => {
 
         {/* Restaurant Selector Tabs */}
         <div className="flex flex-wrap gap-2 mt-5 pt-4 border-t border-slate-100">
+          <button
+            onClick={async () => {
+              setSelectedRestaurantId('all');
+              setLoading(true);
+              try {
+                // Gather reviews from primary campus spots
+                const results = await Promise.all(
+                  restaurants.slice(0, 4).map((r) => foodApi.getRestaurantReviews(r.restaurant_id).catch(() => []))
+                );
+                setReviews(results.flat());
+              } catch (e) {
+                console.error('Failed to load combined reviews:', e);
+              } finally {
+                setLoading(false);
+              }
+            }}
+            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center space-x-1.5 ${
+              selectedRestaurantId === 'all'
+                ? 'bg-amber-600 text-white shadow-xs'
+                : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+            }`}
+          >
+            <span>All Restaurants</span>
+          </button>
           {restaurants.map((r) => (
             <button
               key={r.restaurant_id}
@@ -76,7 +116,7 @@ export const FoodReviewsPage: React.FC = () => {
                   : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
               }`}
             >
-              <span>{r.name.split(' ')[0]}</span>
+              <span>{getFriendlyName(r.name)}</span>
               <span className="text-[10px] opacity-80">★ {Number(r.rating).toFixed(1)}</span>
             </button>
           ))}

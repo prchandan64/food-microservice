@@ -873,6 +873,20 @@ def seed_food_database_if_empty(db: Session) -> None:
             db.add(comp_order)
             db.flush()
 
+            # Add order item for completed demo order
+            db.add(
+                FoodOrderItem(
+                    order_item_id=uuid.uuid4(),
+                    order_id=comp_id,
+                    item_id=thali_item.item_id if thali_item else None,
+                    item_name_snapshot="Vidyashilp Special South Indian Lunch Thali",
+                    unit_price_snapshot=Decimal("110.00"),
+                    quantity=1,
+                    total_price_snapshot=Decimal("110.00"),
+                    special_instructions="Counter pickup completed",
+                )
+            )
+
             rev = RestaurantReview(
                 review_id=uuid.uuid4(),
                 restaurant_id=canteen_r.restaurant_id,

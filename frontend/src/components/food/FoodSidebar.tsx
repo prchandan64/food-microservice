@@ -16,6 +16,7 @@ import {
   Lock,
   Layers,
   ArrowRight,
+  X,
 } from 'lucide-react';
 
 interface FoodSidebarProps {
@@ -34,12 +35,12 @@ export const FoodSidebar: React.FC<FoodSidebarProps> = ({ isOpen, onClose }) => 
   };
 
   const navLinks = [
-    { label: 'Explore Dining', path: '/food', icon: UtensilsCrossed, badge: '12 Spots' },
+    { label: 'Explore Dining', path: '/food', icon: UtensilsCrossed, badge: '12' },
     { label: 'Campus Food Map', path: '/food/map', icon: MapPin },
     { label: 'My Cart', path: '/food/cart', icon: ShoppingBag },
     { label: 'My Orders & Pass', path: '/food/orders', icon: Clock },
-    { label: 'Meal Recommendations', path: '/food/recommendations', icon: Sparkles, badge: 'Smart' },
-    { label: 'Transit Stop Pickup', path: '/food/pickup', icon: Bus },
+    { label: 'Recommendations', path: '/food/recommendations', icon: Sparkles, badge: 'AI' },
+    { label: 'Transit Meal Planning', path: '/food/pickup', icon: MapPin },
     { label: 'Verified Reviews', path: '/food/reviews', icon: Star },
   ];
 
@@ -49,17 +50,33 @@ export const FoodSidebar: React.FC<FoodSidebarProps> = ({ isOpen, onClose }) => 
       {isOpen && (
         <div
           onClick={onClose}
-          className="fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-xs lg:hidden"
+          className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs lg:hidden"
         />
       )}
 
       {/* Sidebar Container */}
       <aside
-        className={`fixed lg:sticky top-16 left-0 z-40 h-[calc(100vh-4rem)] w-64 bg-white border-r border-slate-200/80 flex flex-col justify-between transition-transform duration-200 font-sans ${
+        className={`fixed lg:sticky top-0 lg:top-16 left-0 z-50 lg:z-30 h-full lg:h-[calc(100vh-4rem)] w-64 bg-white border-r border-slate-200/80 flex flex-col justify-between transition-transform duration-200 font-sans shadow-xl lg:shadow-none ${
           isOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
         }`}
       >
         <div className="flex-1 overflow-y-auto px-4 py-5 space-y-6">
+          {/* Mobile-Only Drawer Header with Close Button */}
+          <div className="flex lg:hidden items-center justify-between pb-3 border-b border-slate-100">
+            <div className="flex items-center space-x-2">
+              <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-amber-600 to-orange-500 text-white flex items-center justify-center font-bold text-xs shadow-xs">
+                <UtensilsCrossed className="w-4 h-4" />
+              </div>
+              <span className="font-extrabold text-sm text-slate-900">Campus Navigation</span>
+            </div>
+            <button
+              onClick={onClose}
+              aria-label="Close navigation"
+              className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
           {/* Section 1: Student Dining Discovery */}
           <div>
             <div className="px-2 mb-2 text-[10px] font-extrabold uppercase tracking-wider text-amber-800/70">
@@ -196,21 +213,19 @@ export const FoodSidebar: React.FC<FoodSidebarProps> = ({ isOpen, onClose }) => 
             <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] font-bold">
               <button
                 onClick={() => demoLogin('student_alex')}
-                className="text-amber-700 hover:underline"
+                className="text-amber-700 bg-amber-50 hover:bg-amber-100 px-2 py-0.5 rounded-md transition"
               >
                 Alex
               </button>
-              <span className="text-slate-300">•</span>
               <button
                 onClick={() => demoLogin('vendor_chef')}
-                className="text-orange-700 hover:underline"
+                className="text-orange-700 bg-orange-50 hover:bg-orange-100 px-2 py-0.5 rounded-md transition"
               >
                 Chef
               </button>
-              <span className="text-slate-300">•</span>
               <button
                 onClick={() => demoLogin('admin_sarah')}
-                className="text-purple-700 hover:underline"
+                className="text-purple-700 bg-purple-50 hover:bg-purple-100 px-2 py-0.5 rounded-md transition"
               >
                 Admin
               </button>

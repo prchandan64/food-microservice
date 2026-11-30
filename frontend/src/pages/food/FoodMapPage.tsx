@@ -51,6 +51,24 @@ const createRestaurantIcon = (category: string) => {
   });
 };
 
+const createBusIcon = () =>
+  L.divIcon({
+    className: 'custom-bus-pin',
+    html: `
+      <div style="background: #2563eb; color: white; border: 2.5px solid white; box-shadow: 0 4px 10px rgba(0,0,0,0.25); border-radius: 9999px; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-size: 13px;">
+        🚌
+      </div>
+    `,
+    iconSize: [32, 32],
+    iconAnchor: [16, 16],
+  });
+
+const CAMPUS_TRANSIT_STOPS = [
+  { id: '1', name: 'Main Gate Shuttle Terminal', coords: [13.2201, 77.5688] as [number, number] },
+  { id: '2', name: 'North Academic Pavilion Bus Bay', coords: [13.2215, 77.5702] as [number, number] },
+  { id: '3', name: 'Dining Commons Transit Hub', coords: [13.2198, 77.5714] as [number, number] },
+];
+
 // Helper component to smoothly pan map on restaurant selection
 const MapPanController: React.FC<{ coords: [number, number] | null }> = ({ coords }) => {
   const map = useMap();
@@ -219,7 +237,7 @@ export const FoodMapPage: React.FC = () => {
                         <span className="text-[11px] font-bold text-slate-700">{r.price_range || '₹₹'}</span>
                         <Link
                           to={`/food/restaurants/${r.slug || r.restaurant_id}`}
-                          className="px-2.5 py-1 rounded-lg bg-amber-600 text-white text-[11px] font-bold hover:bg-amber-700 transition"
+                          className="px-3 py-1.5 rounded-lg bg-amber-600 !text-white text-[11px] font-extrabold hover:bg-amber-700 transition shadow-sm inline-block"
                         >
                           View Menu
                         </Link>
@@ -230,22 +248,47 @@ export const FoodMapPage: React.FC = () => {
               );
             })}
 
+            {/* Campus Transit Bus Stop Markers */}
+            {CAMPUS_TRANSIT_STOPS.map((st) => (
+              <Marker key={st.id} position={st.coords} icon={createBusIcon()}>
+                <Popup>
+                  <div className="p-1 max-w-[200px] font-sans">
+                    <span className="text-[10px] font-bold text-blue-700 bg-blue-50 px-1.5 py-0.5 rounded border border-blue-200 uppercase">
+                      Campus Transit Stop
+                    </span>
+                    <h4 className="font-extrabold text-xs text-slate-900 mt-1">{st.name}</h4>
+                    <p className="text-[10px] text-slate-500 mt-0.5">Order pickup available as you disembark</p>
+                    <Link
+                      to="/food/pickup"
+                      className="mt-2 inline-block px-2.5 py-1 rounded bg-blue-600 !text-white text-[10px] font-bold hover:bg-blue-700 transition"
+                    >
+                      Plan Meal Pickup
+                    </Link>
+                  </div>
+                </Popup>
+              </Marker>
+            ))}
+
             <MapPanController coords={selectedCoords} />
           </MapContainer>
 
-          {/* Floating Legend */}
-          <div className="absolute bottom-4 left-4 z-20 bg-white/95 backdrop-blur-md px-3 py-2 rounded-2xl border border-slate-200 shadow-md flex items-center space-x-4 text-[11px] font-bold text-slate-700">
+          {/* Floating Legend (Moved to top-right to prevent marker occlusion) */}
+          <div className="absolute top-4 right-4 z-20 bg-white/95 backdrop-blur-md px-3 py-2 rounded-2xl border border-slate-200 shadow-md flex items-center space-x-3 text-[11px] font-bold text-slate-700">
             <div className="flex items-center space-x-1.5">
               <span>🏛️</span>
-              <span>University Campus</span>
+              <span className="hidden sm:inline">Campus</span>
             </div>
             <div className="flex items-center space-x-1.5">
               <span className="w-2.5 h-2.5 rounded-full bg-emerald-600 inline-block" />
-              <span>Inside Campus</span>
+              <span>Inside</span>
             </div>
             <div className="flex items-center space-x-1.5">
               <span className="w-2.5 h-2.5 rounded-full bg-orange-600 inline-block" />
-              <span>Outside Nearby</span>
+              <span>Outside</span>
+            </div>
+            <div className="flex items-center space-x-1.5">
+              <span className="w-2.5 h-2.5 rounded-full bg-blue-600 inline-block" />
+              <span>Bus Stop</span>
             </div>
           </div>
         </div>

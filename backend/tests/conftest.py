@@ -21,8 +21,15 @@ from app.db.session import Base, get_db
 from app.db.seed import seed_food_database_if_empty
 from app.main import app
 
-# Always use isolated in-memory SQLite database for automated tests to protect persistent databases
+# Always use isolated in-memory SQLite or designated isolated test database to protect persistent databases
 TEST_DATABASE_URL = os.environ.get("TEST_DATABASE_URL", "sqlite:///:memory:")
+
+# Strict Safety Guard: Never allow destructive test fixtures to point to a production database
+if "food_db" in TEST_DATABASE_URL and "test" not in TEST_DATABASE_URL:
+    raise RuntimeError(
+        f"CRITICAL SAFETY GUARD: Refusing to run tests against suspected production database: {TEST_DATABASE_URL}. "
+        "Test database URL must contain 'test' or use in-memory SQLite."
+    )
 
 connect_args = {}
 if TEST_DATABASE_URL.startswith("sqlite"):
@@ -47,12 +54,13 @@ def setup_test_db():
 def db() -> Generator[Session, None, None]:
     connection = test_engine.connect()
     transaction = connection.begin()
-    session = TestingSessionLocal(bind=connection)
+    session = TestingSessionLocal(bind=connection, join_transaction_mode="create_savepoint")
     try:
         yield session
     finally:
         session.close()
-        transaction.rollback()
+        if transaction.is_active:
+            transaction.rollback()
         connection.close()
 
 

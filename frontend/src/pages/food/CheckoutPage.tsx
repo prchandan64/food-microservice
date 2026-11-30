@@ -22,6 +22,8 @@ export const CheckoutPage: React.FC = () => {
   const [submitting, setSubmitting] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const [specialInstructions, setSpecialInstructions] = useState<string>('');
+  const [pickupSlot, setPickupSlot] = useState<string>('ASAP');
+  const [paymentMethod, setPaymentMethod] = useState<string>('PAY_ON_PICKUP');
   const [idempotencyKey] = useState<string>(() => `idemp-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`);
 
   useEffect(() => {
@@ -52,10 +54,17 @@ export const CheckoutPage: React.FC = () => {
     try {
       setSubmitting(true);
       setError(null);
+      const fullNotes = [
+        pickupSlot !== 'ASAP' ? `[Scheduled Pickup: ${pickupSlot}]` : null,
+        specialInstructions.trim() || null,
+      ]
+        .filter(Boolean)
+        .join(' — ');
+
       const order = await foodApi.checkout({
-        special_instructions: specialInstructions.trim() || undefined,
+        special_instructions: fullNotes || undefined,
         idempotency_key: idempotencyKey,
-        payment_method: 'PAY_ON_PICKUP',
+        payment_method: paymentMethod,
       });
       // Redirect to confirmed order details
       navigate(`/food/orders/${order.order_id}`);
@@ -81,14 +90,16 @@ export const CheckoutPage: React.FC = () => {
   }
 
   return (
-    <div className="max-w-3xl mx-auto px-4 sm:px-6 py-6 space-y-6 font-sans">
-      <button
-        onClick={() => navigate('/food/cart')}
-        className="inline-flex items-center space-x-2 text-xs font-semibold text-slate-600 hover:text-slate-900 transition"
-      >
-        <ArrowLeft className="w-4 h-4" />
-        <span>Back to Cart</span>
-      </button>
+    <div className="max-w-3xl mx-auto px-4 sm:px-6 pt-4 pb-10 space-y-6 font-sans">
+      <div className="pt-2">
+        <button
+          onClick={() => navigate('/food/cart')}
+          className="inline-flex items-center space-x-2 text-xs font-semibold text-slate-600 hover:text-slate-900 transition bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-lg"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          <span>Back to Cart</span>
+        </button>
+      </div>
 
       <div>
         <h1 className="text-2xl font-extrabold text-slate-900">Confirm Campus Food Order</h1>
@@ -139,6 +150,52 @@ export const CheckoutPage: React.FC = () => {
           </div>
         </div>
 
+        {/* Pickup Time & Schedule Slot */}
+        <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-3 shadow-sm">
+          <div className="flex items-center space-x-2 text-xs font-bold text-slate-900 uppercase tracking-wider">
+            <Clock className="w-4 h-4 text-amber-600" />
+            <span>Pickup Schedule & Preparation Slot</span>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <button
+              type="button"
+              onClick={() => setPickupSlot('ASAP')}
+              className={`p-3 rounded-xl border text-left transition flex flex-col justify-between ${
+                pickupSlot === 'ASAP'
+                  ? 'border-amber-600 bg-amber-50/70 text-amber-950 shadow-xs'
+                  : 'border-slate-200 hover:border-slate-300 text-slate-700'
+              }`}
+            >
+              <span className="text-xs font-bold">Standard ASAP</span>
+              <span className="text-[11px] text-slate-500 mt-1">Ready in ~15–20 mins</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setPickupSlot('+30 mins')}
+              className={`p-3 rounded-xl border text-left transition flex flex-col justify-between ${
+                pickupSlot === '+30 mins'
+                  ? 'border-amber-600 bg-amber-50/70 text-amber-950 shadow-xs'
+                  : 'border-slate-200 hover:border-slate-300 text-slate-700'
+              }`}
+            >
+              <span className="text-xs font-bold">After Current Class</span>
+              <span className="text-[11px] text-slate-500 mt-1">Ready in ~30 mins</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setPickupSlot('+45 mins')}
+              className={`p-3 rounded-xl border text-left transition flex flex-col justify-between ${
+                pickupSlot === '+45 mins'
+                  ? 'border-amber-600 bg-amber-50/70 text-amber-950 shadow-xs'
+                  : 'border-slate-200 hover:border-slate-300 text-slate-700'
+              }`}
+            >
+              <span className="text-xs font-bold">Lunch Break Slot</span>
+              <span className="text-[11px] text-slate-500 mt-1">Ready in ~45 mins</span>
+            </button>
+          </div>
+        </div>
+
         {/* Special Instructions Input */}
         <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-3 shadow-sm">
           <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
@@ -160,14 +217,53 @@ export const CheckoutPage: React.FC = () => {
             <span>Payment Method</span>
           </div>
 
-          <div className="border-2 border-emerald-500 bg-emerald-50/50 rounded-xl p-3.5 flex items-start space-x-3">
-            <CheckCircle2 className="w-5 h-5 text-emerald-600 flex-shrink-0 mt-0.5" />
-            <div className="text-xs text-emerald-900 space-y-1">
-              <div className="font-extrabold text-sm">Pay on Pickup (Verified Counter Baseline)</div>
-              <p className="text-emerald-700 leading-relaxed">
-                Pay in cash, UPI, or student campus card directly when collecting your meal at the counter. Your unique 6-digit pickup code will be generated immediately upon confirmation.
-              </p>
-            </div>
+          <div className="space-y-2">
+            <button
+              type="button"
+              onClick={() => setPaymentMethod('PAY_ON_PICKUP')}
+              className={`w-full text-left p-3.5 rounded-xl border transition flex items-start space-x-3 ${
+                paymentMethod === 'PAY_ON_PICKUP'
+                  ? 'border-2 border-emerald-500 bg-emerald-50/50'
+                  : 'border border-slate-200 hover:border-slate-300'
+              }`}
+            >
+              <CheckCircle2
+                className={`w-5 h-5 flex-shrink-0 mt-0.5 ${
+                  paymentMethod === 'PAY_ON_PICKUP' ? 'text-emerald-600' : 'text-slate-300'
+                }`}
+              />
+              <div className="text-xs text-emerald-950 space-y-0.5">
+                <div className="font-extrabold text-sm text-slate-900">Pay on Pickup (Counter Cash / UPI / Card)</div>
+                <p className="text-slate-500 leading-relaxed text-[11px]">
+                  Pay when collecting your meal at the counter. Your anti-tamper 6-digit pickup code will be generated immediately upon confirmation.
+                </p>
+              </div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setPaymentMethod('CAMPUS_STUDENT_CARD')}
+              className={`w-full text-left p-3.5 rounded-xl border transition flex items-start space-x-3 ${
+                paymentMethod === 'CAMPUS_STUDENT_CARD'
+                  ? 'border-2 border-amber-500 bg-amber-50/50'
+                  : 'border border-slate-200 hover:border-slate-300'
+              }`}
+            >
+              <CheckCircle2
+                className={`w-5 h-5 flex-shrink-0 mt-0.5 ${
+                  paymentMethod === 'CAMPUS_STUDENT_CARD' ? 'text-amber-600' : 'text-slate-300'
+                }`}
+              />
+              <div className="text-xs space-y-0.5">
+                <div className="font-extrabold text-sm text-slate-900 flex items-center space-x-2">
+                  <span>Vidyashilp University Student Card / Campus Account</span>
+                  <span className="text-[10px] font-bold text-amber-800 bg-amber-100 px-2 py-0.5 rounded">Active Semester</span>
+                </div>
+                <p className="text-slate-500 leading-relaxed text-[11px]">
+                  Direct deduction from linked student dining wallet during counter pickup pass verification.
+                </p>
+              </div>
+            </button>
           </div>
         </div>
 
@@ -184,11 +280,11 @@ export const CheckoutPage: React.FC = () => {
               <span className="font-semibold text-slate-900">₹{Number(cart.subtotal_amount).toFixed(2)}</span>
             </div>
             <div className="flex justify-between">
-              <span>Campus Tax (5%)</span>
+              <span>Campus GST (5%)</span>
               <span className="font-semibold text-slate-900">₹{Number(cart.tax_amount).toFixed(2)}</span>
             </div>
             <div className="flex justify-between">
-              <span>Packaging Fee</span>
+              <span>Eco-Packaging Fee</span>
               <span className="font-semibold text-slate-900">₹{Number(cart.fee_amount).toFixed(2)}</span>
             </div>
             <div className="border-t border-slate-200 pt-2 flex justify-between text-base font-extrabold text-slate-900">

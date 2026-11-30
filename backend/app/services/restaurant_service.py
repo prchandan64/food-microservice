@@ -67,20 +67,19 @@ class RestaurantService:
             ).filter(RestaurantBusStopAssociation.stop_id == stop_id)
 
         if dietary_type and dietary_type.upper() != "ANY":
-            matching_dietary = (
-                db.query(MenuItem.restaurant_id)
-                .filter(
-                    MenuItem.dietary_type == dietary_type.upper(),
-                    MenuItem.is_available == True,
+            diet_upper = dietary_type.upper()
+            if diet_upper == "VEG":
+                # Pure Vegetarian: does not serve non-veg
+                query = query.filter(
+                    Restaurant.dietary_categories.ilike("%VEG%"),
+                    ~Restaurant.dietary_categories.ilike("%NON_VEG%"),
                 )
-                .subquery()
-            )
-            query = query.filter(
-                or_(
-                    Restaurant.restaurant_id.in_(matching_dietary),
-                    Restaurant.dietary_categories.ilike(f"%{dietary_type.upper()}%"),
-                )
-            )
+            elif diet_upper == "VEGAN":
+                query = query.filter(Restaurant.dietary_categories.ilike("%VEGAN%"))
+            elif diet_upper == "NON_VEG":
+                query = query.filter(Restaurant.dietary_categories.ilike("%NON_VEG%"))
+            else:
+                query = query.filter(Restaurant.dietary_categories.ilike(f"%{diet_upper}%"))
 
         # Dynamic sorting
         if sort_by == "distance":

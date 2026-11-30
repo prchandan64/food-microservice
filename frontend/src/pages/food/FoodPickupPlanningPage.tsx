@@ -33,7 +33,7 @@ export const FoodPickupPlanningPage: React.FC = () => {
       setTransitData(res);
 
       // Default select first available stop if present
-      if (res.stops && res.stops.length > 0 && !selectedStopId) {
+      if (res.stops && res.stops.length > 0) {
         setSelectedStopId(res.stops[0].stop_id);
       }
     } catch (err: any) {
@@ -67,7 +67,16 @@ export const FoodPickupPlanningPage: React.FC = () => {
     loadRestaurantsForStop();
   }, [selectedStopId]);
 
+  // Auto-select first stop once loaded
+  useEffect(() => {
+    if (transitData?.stops && transitData.stops.length > 0 && !selectedStopId) {
+      setSelectedStopId(transitData.stops[0].stop_id);
+    }
+  }, [transitData, selectedStopId]);
+
   const selectedStop = transitData?.stops.find((s) => s.stop_id === selectedStopId);
+  const selectedStopName = selectedStop ? (selectedStop.name || (selectedStop as any).stop_name || 'Campus Transit Point') : null;
+  const selectedStopCode = selectedStop ? (selectedStop.code || (selectedStop as any).stop_code || 'VU-POINT') : null;
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-6 font-sans">
@@ -86,14 +95,14 @@ export const FoodPickupPlanningPage: React.FC = () => {
       </div>
 
       {/* 2. Failure Isolation Warning Banner (if Transportation is unreachable) */}
-      {transitData?.status === 'UNAVAILABLE' && (
+      {(transitData?.status === 'UNAVAILABLE' || transitData?.status === 'FALLBACK_STANDALONE') && (
         <div className="bg-amber-50 border border-amber-300 text-amber-900 rounded-2xl p-4 flex items-start space-x-3 text-xs shadow-sm">
           <AlertTriangle className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
           <div>
-            <div className="font-bold">Transportation Service Notice (Graceful Degradation)</div>
+            <div className="font-bold">Campus Standalone Transit Notice</div>
             <div className="text-amber-800 text-[11px] mt-0.5">
-              Live transit stop synchronization is temporarily degraded ({transitData.error}).
-              Your Food Microservice browsing, menus, carts, checkout, and pickup remain fully operational!
+              Transportation microservice is offline ({transitData.error}).
+              Operating in resilient standalone mode with verified Vidyashilp campus shuttle terminals.
             </div>
           </div>
         </div>
@@ -130,6 +139,8 @@ export const FoodPickupPlanningPage: React.FC = () => {
             <div className="space-y-2 max-h-[480px] overflow-y-auto pr-1">
               {transitData.stops.map((stop) => {
                 const isSelected = stop.stop_id === selectedStopId;
+                const stopName = stop.name || (stop as any).stop_name || 'Vidyashilp Campus Transit Stop';
+                const stopCode = stop.code || (stop as any).stop_code || 'VU-STOP';
 
                 return (
                   <button
@@ -143,8 +154,8 @@ export const FoodPickupPlanningPage: React.FC = () => {
                     }`}
                   >
                     <div className="space-y-0.5">
-                      <div className="text-xs font-bold">{stop.name}</div>
-                      <div className="text-[10px] text-slate-400 font-mono">{stop.code}</div>
+                      <div className="text-xs font-bold text-slate-900">{stopName}</div>
+                      <div className="text-[10px] text-slate-500 font-mono">{stopCode}</div>
                     </div>
                     {isSelected && (
                       <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0 mt-0.5" />
@@ -165,12 +176,12 @@ export const FoodPickupPlanningPage: React.FC = () => {
                   Disembarking Destination
                 </span>
                 <h2 className="text-base font-extrabold text-slate-900">
-                  {selectedStop?.name || 'Select a Transit Stop'}
+                  {selectedStopName || 'Select a Transit Stop'}
                 </h2>
               </div>
-              {selectedStop && (
+              {selectedStopCode && (
                 <span className="text-xs font-mono font-bold bg-slate-100 text-slate-700 px-2.5 py-1 rounded-md self-start">
-                  {selectedStop.code}
+                  {selectedStopCode}
                 </span>
               )}
             </div>

@@ -61,14 +61,22 @@ The **Food Microservice** within the **Student Mobility & Lifestyle Platform** a
 - **FR-5.4**: The vendor enters the 6-digit code at pickup; the server computes the HMAC hash and transitions the order to `COMPLETED` upon match.
 
 ### FR-6: Multi-Criteria Academic Scoring Engine (MCA-SE) Recommendations
-- **FR-6.1**: Provide explainable restaurant recommendations scored between 0 and 100%.
-- **FR-6.2**: Factor weights: Dietary Alignment (25%), Budget Affordability (25%), Prep Speed (20%), User Rating (15%), and Student Order History (15%).
-- **FR-6.3**: Return human-readable transparency justifications (e.g., *"100% vegetarian menu matching your profile"*, *"Under your ₹150 budget limit"*).
+- **FR-6.1**: Provide explainable, deterministic restaurant and menu recommendations with dynamic overall scores bounded between 0.0% and 100.0%.
+- **FR-6.2**: Six-Factor Heuristic Scoring & Constraint Evaluation:
+  1. **Dietary Constraint & Alignment (30 pts max)**: Evaluates active, in-stock items against student's dietary preference (`VEG`, `NON_VEG`, `VEGAN`, `ANY`). If a strict preference (`VEG`, `NON_VEG`, `VEGAN`) is specified and a restaurant has zero matching items, the restaurant is disqualified entirely. If matching items exist, awards +30 points. If preference is `ANY`, awards +15 points.
+  2. **Budget Affordability & Penalty (25 pts max, -10 penalty)**: When `max_budget` is provided, awards +25 points if at least one available item is priced $\le$ `max_budget`; deducts a -10 point penalty if no available items fit the budget. When no budget is specified, awards a default baseline of +15 points.
+  3. **Preparation Speed (20 pts max)**: When `max_prep_time_minutes` is provided, awards +20 points if minimum item prep time $\le$ `max_prep_time_minutes` (+5 points otherwise). When omitted, awards +20 points for fast prep ($\le$ 10 min), +12 points for moderate prep ($\le$ 20 min), and +5 points for prep $> 20$ min.
+  4. **Campus Rating & Quality (15 pts max)**: Evaluates cumulative campus dining feedback: awards +15 points for top ratings ($\ge 4.70\star$), +10 points for solid ratings ($\ge 4.00\star$), and +5 points for ratings below $4.00\star$.
+  5. **Cuisine Preference Heuristic (+15 bonus / -5 penalty)**: When `cuisine_preference` is specified, evaluates case-insensitive substring match against `restaurant.cuisine_type`: awards a +15 point bonus on match, or applies a -5 point penalty on mismatch.
+  6. **Prior Order Affinity (10 pts bonus)**: Queries completed order history for the authenticated student; awards a +10 point affinity bonus if the student previously ordered from the restaurant.
+  7. **Score Boundary & Ranking**: Raw accumulated points are capped at `min(score, 100.0)` and rounded to 1 decimal place. Output recommendations are sorted strictly in descending order of `overall_score`.
+- **FR-6.3**: Explainable Transparency Justifications: Each recommendation returns a dynamic array of human-readable rationale strings (e.g., *"Offers 14 verified VEG options"*, *"Affordable meal options starting at ₹20.00 (under your ₹80.0 budget)"*, *"Express turnaround: ready in ~10 minutes"*, *"Top campus rated (4.80★ across 42 student reviews)"*, *"Based on your previous orders and positive campus history"*).
+- **FR-6.4**: Dynamic Item Suggestions: Attaches up to 3 top matching menu items with item name, snapshot price, dietary tag, and preparation time.
 
 ### FR-7: Transit-Dining Proximity Planning & Failure Isolation
 - **FR-7.1**: Map campus shuttle stops to dining halls with walking distance estimates (minutes and meters).
 - **FR-7.2**: Inter-service communication with Transportation via HTTP REST (`GET /api/v1/transport/stops`).
-- **FR-7.3**: Circuit breaker / timeout fallback (3.5s): If the Transportation service is unreachable or returns 5xx, the Food service gracefully degrades by returning fallback transit stops with an explicit warning banner without crashing or blocking dining workflows.
+- **FR-7.3**: Circuit breaker / timeout fallback (1.5s): If the Transportation service is unreachable or returns 5xx, the Food service gracefully degrades by returning fallback transit stops with an explicit warning banner without crashing or blocking dining workflows.
 
 ### FR-8: Vendor Operations & Admin Governance
 - **FR-8.1**: Prospective food vendors submit stall registration applications containing business details, proposed cuisines, operating hours, and fssai/license info.

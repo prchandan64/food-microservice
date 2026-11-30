@@ -1,0 +1,42 @@
+{
+	# Production email for Let's Encrypt notifications (optional, set via env if needed)
+	# email {$ACME_EMAIL:}
+}
+
+{$DOMAIN_NAME::80} {
+	encode gzip zstd
+
+	# Security headers
+	header {
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "SAMEORIGIN"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+
+	# Food Microservice API & OpenAPI Docs
+	handle /api/v1/food* {
+		reverse_proxy food-backend:8001
+	}
+
+	handle /health* {
+		reverse_proxy food-backend:8001
+	}
+
+	handle /docs* {
+		reverse_proxy food-backend:8001
+	}
+
+	handle /redoc* {
+		reverse_proxy food-backend:8001
+	}
+
+	handle /openapi.json {
+		reverse_proxy food-backend:8001
+	}
+
+	# Frontend SPA (Nginx serving Vite production build)
+	handle {
+		reverse_proxy food-frontend:80
+	}
+}

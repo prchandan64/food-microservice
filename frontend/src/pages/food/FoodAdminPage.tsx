@@ -152,7 +152,7 @@ export const FoodAdminPage: React.FC = () => {
       {/* 2. Overview Metrics Cards */}
       {overview && (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-1">
+          <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between min-h-[120px]">
             <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
               Total Kitchens
             </span>
@@ -160,7 +160,7 @@ export const FoodAdminPage: React.FC = () => {
             <div className="text-[11px] text-emerald-600 font-semibold">{overview.active_restaurants} currently active</div>
           </div>
 
-          <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-1">
+          <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between min-h-[120px]">
             <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
               Pending Applications
             </span>
@@ -168,7 +168,7 @@ export const FoodAdminPage: React.FC = () => {
             <div className="text-[11px] text-slate-400">Awaiting evaluation</div>
           </div>
 
-          <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-1">
+          <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between min-h-[120px]">
             <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
               Total Orders
             </span>
@@ -176,9 +176,9 @@ export const FoodAdminPage: React.FC = () => {
             <div className="text-[11px] text-slate-500">{overview.completed_orders} completed pickups</div>
           </div>
 
-          <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-1">
-            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-              Food Service Gross Volume
+          <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between min-h-[120px]">
+            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider whitespace-nowrap">
+              Gross Food Volume
             </span>
             <div className="text-2xl font-black text-emerald-700">₹{Number(overview.total_revenue).toFixed(2)}</div>
             <div className="text-[11px] text-slate-400">Campus transactions</div>
@@ -195,10 +195,11 @@ export const FoodAdminPage: React.FC = () => {
           </div>
           <button
             onClick={fetchAdminData}
-            className="text-slate-400 hover:text-slate-700"
-            title="Refresh"
+            className="inline-flex items-center space-x-1.5 text-xs text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-xl transition font-semibold"
+            title="Refresh Data"
           >
-            <RotateCcw className="w-4 h-4" />
+            <RotateCcw className="w-3.5 h-3.5" />
+            <span>Refresh</span>
           </button>
         </div>
 

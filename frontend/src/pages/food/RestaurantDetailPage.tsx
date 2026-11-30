@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
+import { useFoodAuth } from '../../context/FoodAuthContext';
 import { foodApi } from '../../api/foodClient';
 import { Restaurant, MenuCategory, MenuItem, Review } from '../../types/food';
 import {
@@ -21,6 +22,7 @@ import {
 export const RestaurantDetailPage: React.FC = () => {
   const { restaurantId } = useParams<{ restaurantId: string }>();
   const navigate = useNavigate();
+  const { isAuthenticated, openAuthModal } = useFoodAuth();
 
   const [restaurant, setRestaurant] = useState<Restaurant | null>(null);
   const [categories, setCategories] = useState<MenuCategory[]>([]);
@@ -79,6 +81,11 @@ export const RestaurantDetailPage: React.FC = () => {
   };
 
   const handleAddToCart = async (item: MenuItem) => {
+    if (!isAuthenticated) {
+      openAuthModal();
+      return;
+    }
+
     try {
       setActionError(null);
       const qty = quantities[item.item_id] || 1;
@@ -225,6 +232,14 @@ export const RestaurantDetailPage: React.FC = () => {
                 <Clock className="w-3.5 h-3.5 text-amber-400" />
                 <span>~{restaurant.estimated_prep_time_minutes} mins prep</span>
               </div>
+              <div className="flex items-center space-x-1 bg-black/40 backdrop-blur-md px-2.5 py-0.5 rounded-full text-xs font-medium text-slate-200">
+                <Calendar className="w-3.5 h-3.5 text-amber-300" />
+                <span>
+                  {restaurant.operating_hours && restaurant.operating_hours.length > 0
+                    ? `7:30 AM - 10:00 PM`
+                    : '7:30 AM - 9:30 PM'}
+                </span>
+              </div>
             </div>
 
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
@@ -256,7 +271,7 @@ export const RestaurantDetailPage: React.FC = () => {
 
           <Link
             to="/food/cart"
-            className="inline-flex items-center justify-center space-x-2 bg-amber-600 hover:bg-amber-700 text-white px-5 py-2 rounded-xl font-bold shadow-sm transition"
+            className="inline-flex items-center justify-center space-x-2 bg-amber-600 hover:bg-amber-700 text-white px-5 py-2 rounded-xl font-bold shadow-sm transition whitespace-nowrap shrink-0"
           >
             <ShoppingBag className="w-4 h-4" />
             <span>View Cart ({cartCount} items)</span>
@@ -385,6 +400,7 @@ export const RestaurantDetailPage: React.FC = () => {
                                 <button
                                   type="button"
                                   onClick={() => handleQuantityChange(item.item_id, -1)}
+                                  aria-label="Decrease quantity"
                                   className="w-6 h-6 rounded bg-white text-slate-700 flex items-center justify-center hover:bg-slate-200 transition shadow-xs"
                                 >
                                   <Minus className="w-3 h-3" />
@@ -395,6 +411,7 @@ export const RestaurantDetailPage: React.FC = () => {
                                 <button
                                   type="button"
                                   onClick={() => handleQuantityChange(item.item_id, 1)}
+                                  aria-label="Increase quantity"
                                   className="w-6 h-6 rounded bg-white text-slate-700 flex items-center justify-center hover:bg-slate-200 transition shadow-xs"
                                 >
                                   <Plus className="w-3 h-3" />

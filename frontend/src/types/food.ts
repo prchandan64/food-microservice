@@ -186,7 +186,7 @@ export interface RecommendationResponse {
 }
 
 export interface TransitStopsResult {
-  status: 'AVAILABLE' | 'UNAVAILABLE';
+  status: 'AVAILABLE' | 'UNAVAILABLE' | 'FALLBACK_STANDALONE' | string;
   source_url: string;
   stops: Array<{
     stop_id: string;

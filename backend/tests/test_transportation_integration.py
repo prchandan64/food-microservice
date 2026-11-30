@@ -15,8 +15,8 @@ def test_transit_stops_endpoint_and_failure_isolation(client: TestClient, studen
     assert res_stops.status_code == 200
     data = res_stops.json()
     assert "status" in data
-    # Either AVAILABLE or UNAVAILABLE with graceful degradation, never 500 error!
-    assert data["status"] in ["AVAILABLE", "UNAVAILABLE"]
+    # Either AVAILABLE, UNAVAILABLE, or FALLBACK_STANDALONE with graceful degradation, never 500 error!
+    assert data["status"] in ["AVAILABLE", "UNAVAILABLE", "FALLBACK_STANDALONE"]
 
     # 2. Restaurants near stop
     stop_assoc = db.query(RestaurantBusStopAssociation).first()

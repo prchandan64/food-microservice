@@ -114,13 +114,17 @@ export const FoodRecommendationsPage: React.FC = () => {
             <select
               value={cuisine}
               onChange={(e) => setCuisine(e.target.value)}
-              className="w-full rounded-xl border border-slate-300 p-2 text-xs focus:ring-2 focus:ring-amber-500"
+              className="w-full rounded-xl border border-slate-300 p-2 text-xs focus:ring-2 focus:ring-amber-500 font-medium"
             >
-              <option value="All">All Cuisines</option>
-              <option value="Indian">Indian & Thalis</option>
-              <option value="Italian">Italian Pizzas & Pastas</option>
-              <option value="Healthy">Healthy Grain Bowls</option>
-              <option value="Café">Café & Bakery</option>
+              <option value="All">All Campus Cuisines</option>
+              <option value="South Indian">South Indian & Thalis</option>
+              <option value="Bakery">Artisan Bakery & Coffee</option>
+              <option value="Asian">Asian Street Food & Dim Sum</option>
+              <option value="Bowls">Salad Bowls & Juices</option>
+              <option value="Thatte Idli">Traditional Thatte Idli</option>
+              <option value="Jolada Rotti">North Karnataka Jolada Rotti</option>
+              <option value="Biriyani">Donne Biryani & Kebabs</option>
+              <option value="Fast Food">Sandwiches & Subs</option>
             </select>
           </div>
 

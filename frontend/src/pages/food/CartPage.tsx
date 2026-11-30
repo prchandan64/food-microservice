@@ -162,7 +162,7 @@ export const CartPage: React.FC = () => {
                   </span>
                 </div>
               </div>
-              <span className="text-xs font-semibold text-amber-800 bg-white px-2.5 py-1 rounded-lg border border-amber-200 shadow-xs">
+              <span className="text-xs font-semibold text-amber-800 bg-white px-2.5 py-1 rounded-lg border border-amber-200 shadow-xs whitespace-nowrap shrink-0">
                 Single-Restaurant Cart
               </span>
             </div>
@@ -171,8 +171,8 @@ export const CartPage: React.FC = () => {
             <div className="bg-white rounded-2xl border border-slate-200 divide-y divide-slate-100 shadow-sm overflow-hidden">
               {cart.items.map((ci) => (
                 <div key={ci.cart_item_id} className="p-4 flex items-center justify-between gap-4">
-                  <div className="space-y-1 min-w-0">
-                    <h3 className="font-bold text-sm text-slate-900 truncate">
+                  <div className="space-y-1 min-w-0 flex-1">
+                    <h3 className="font-bold text-sm text-slate-900 leading-snug">
                       {ci.item?.name || 'Menu Item'}
                     </h3>
                     <div className="text-xs text-slate-500">
@@ -191,6 +191,7 @@ export const CartPage: React.FC = () => {
                       <button
                         onClick={() => handleUpdateQuantity(ci.cart_item_id, ci.quantity - 1)}
                         disabled={updating}
+                        aria-label="Decrease quantity"
                         className="w-6 h-6 rounded bg-white text-slate-700 flex items-center justify-center hover:bg-slate-200 transition shadow-xs"
                       >
                         <Minus className="w-3 h-3" />
@@ -201,6 +202,7 @@ export const CartPage: React.FC = () => {
                       <button
                         onClick={() => handleUpdateQuantity(ci.cart_item_id, ci.quantity + 1)}
                         disabled={updating}
+                        aria-label="Increase quantity"
                         className="w-6 h-6 rounded bg-white text-slate-700 flex items-center justify-center hover:bg-slate-200 transition shadow-xs"
                       >
                         <Plus className="w-3 h-3" />

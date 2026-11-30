@@ -1,0 +1,169 @@
+name: Food Microservice CD
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'backend/**'
+      - 'frontend/**'
+      - 'infrastructure/food-deploy/**'
+      - '.github/workflows/food-cd.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  food-backend-test:
+    name: Food Backend Tests & Alembic
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: food_test_db
+          POSTGRES_USER: food_user
+          POSTGRES_PASSWORD: test_secure_food_ci_password_2026
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+          cache-dependency-path: 'backend/requirements.txt'
+
+      - name: Install Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r backend/requirements.txt
+          pip install ruff
+
+      - name: Food Python Static Analysis (Ruff)
+        run: |
+          ruff check --select E9,F63,F7,F82,F821 backend
+
+      - name: Run Alembic Migrations
+        env:
+          PYTHONPATH: backend
+          DATABASE_URL: postgresql+psycopg2://food_user:test_secure_food_ci_password_2026@127.0.0.1:5432/food_test_db
+        run: alembic -c backend/alembic.ini upgrade head
+
+      - name: Run Food Pytest Suite
+        env:
+          PYTHONPATH: backend
+          ENVIRONMENT: test
+          DATABASE_URL: postgresql+psycopg2://food_user:test_secure_food_ci_password_2026@127.0.0.1:5432/food_test_db
+          TEST_DATABASE_URL: postgresql+psycopg2://food_user:test_secure_food_ci_password_2026@127.0.0.1:5432/food_test_db
+          SECRET_KEY: dev_insecure_super_secret_jwt_key_change_in_production_2026
+        run: pytest backend/tests -v
+
+  frontend-build:
+    name: Frontend TypeScript & Vite Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: 'frontend/package-lock.json'
+
+      - name: Install & Build
+        working-directory: ./frontend
+        run: |
+          npm ci
+          npm run build
+
+  docker-publish:
+    name: Build & Push Food Images to Docker Hub
+    needs: [food-backend-test, frontend-build]
+    if: github.event_name != 'pull_request' && vars.DOCKERHUB_USERNAME != '' && (github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate Docker Hub Secrets
+        env:
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          if [ -z "$DOCKERHUB_TOKEN" ]; then
+            echo "::error::CRITICAL: DOCKERHUB_TOKEN secret is not configured or empty. Aborting image publish."
+            exit 1
+          fi
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ vars.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Build & Push Food Backend
+        uses: docker/build-push-action@v6
+        with:
+          context: ./backend
+          push: true
+          tags: |
+            ${{ vars.DOCKERHUB_USERNAME }}/campus-food-backend:latest
+            ${{ vars.DOCKERHUB_USERNAME }}/campus-food-backend:${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Build & Push Frontend
+        uses: docker/build-push-action@v6
+        with:
+          context: ./frontend
+          push: true
+          tags: |
+            ${{ vars.DOCKERHUB_USERNAME }}/campus-food-frontend:latest
+            ${{ vars.DOCKERHUB_USERNAME }}/campus-food-frontend:${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  deploy-ec2:
+    name: Deploy to EC2 via SSH
+    needs: [docker-publish]
+    if: vars.EC2_DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate EC2 Deployment Secrets & Authorization
+        env:
+          EC2_HOST: ${{ secrets.EC2_HOST }}
+          EC2_USER: ${{ secrets.EC2_USER }}
+          EC2_SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
+          DOMAIN_NAME: ${{ vars.DOMAIN_NAME }}
+        run: |
+          if [ -z "$EC2_HOST" ] || [ -z "$EC2_SSH_KEY" ]; then
+            echo "::error::CRITICAL: EC2_HOST or EC2_SSH_KEY secret is not configured. Aborting deployment."
+            exit 1
+          fi
+          if [ -z "$EC2_USER" ] || [ -z "$DOMAIN_NAME" ]; then
+            echo "::error::CRITICAL: EC2_USER secret or DOMAIN_NAME repository variable is missing. Aborting deployment."
+            exit 1
+          fi
+
+      - name: Deploy & Verify Readiness on EC2
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USER }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          script: |
+            cd /opt/campus-food
+            docker compose -f docker-compose.food.prod.yml pull food-backend food-frontend
+            docker compose -f docker-compose.food.prod.yml up -d --remove-orphans
+            sleep 5
+            curl -fsS https://${{ vars.DOMAIN_NAME }}/health/readiness
